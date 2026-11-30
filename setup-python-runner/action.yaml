@@ -22,7 +22,7 @@ runs:
       id: apt
       shell: bash
       run: |
-        (sudo apt-get update -o Acquire::Retries=5 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 < /dev/null > /tmp/apt-update.log 2>&1; echo $? > /tmp/apt-update.rc) &
+        (sudo apt-get update -o Acquire::Retries=5 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 < /dev/null 2>&1 | tee /tmp/apt-update.log > /dev/null || echo "${PIPESTATUS[0]}" > /tmp/apt-update.rc) &
         echo "apt-pid=$!" >> "${GITHUB_OUTPUT}"
     - name: Setup LXD
       if: ${{ runner.os == 'Linux' && fromJSON(inputs.use-lxd) }}
