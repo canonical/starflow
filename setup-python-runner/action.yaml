@@ -81,4 +81,3 @@ runs:
           cat /tmp/apt-update.log || true
           sudo apt-get update -o Acquire::Retries=5 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30
         fi
-
