@@ -6,8 +6,7 @@ readme = "README.md"
 requires-python = ">=3.10"
 dependencies = [
     "distro>=1.8.0",
-    # setuptools >= 80.9 has a noisy warning about pkg_resources
-    "setuptools~=83.0.0",
+    "setuptools~=84.1.0",
 ]
 
 [dependency-groups]
@@ -19,7 +18,7 @@ docs = [
 evil-mode = [
     # Intentionally vulnerable package — used to self-test that uv-export-no-groups
     # exclusion works in .github/workflows/self-test-scan.yaml.
-    "cryptography==3.3.2",
+    "cryptography==3.4.8",
 ]
 
 # We disable the unused but default SP dependencies slated for removal
@@ -28,7 +27,6 @@ docs-starter-pack = [
     "canonical-sphinx~=0.6",
     "myst-parser>=4.0.1",
     "packaging>=25.0",
-    "rst2html>=2020.7.4",
     "sphinx-autobuild>=2024.10.3",
     # "sphinx-config-options>=0.1.0",
     # "sphinx-contributor-listing>=0.1.0",
