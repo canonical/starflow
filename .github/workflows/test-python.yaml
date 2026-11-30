@@ -111,7 +111,19 @@ jobs:
         run: |
           for python_version in $(echo "${FAST_TEST_PYTHON_VERSIONS}" | jq -r .[] | tr '\n' ' '); do
             python_dirname=$(echo "${RUNNER_TEMP}" | tr '\\' /)/venv_$(echo $python_version | tr . _)
-            make -j setup-tests UV_PROJECT_ENVIRONMENT="${python_dirname}" UV_PYTHON="${python_version}" ${SETUP_VARS}
+            for attempt in 1 2 3; do
+              if make -j setup-tests UV_PROJECT_ENVIRONMENT="${python_dirname}" UV_PYTHON="${python_version}" ${SETUP_VARS}; then
+                break
+              fi
+              if [[ "$attempt" -eq 3 ]]; then
+                exit 1
+              fi
+              echo "setup-tests failed (attempt ${attempt}/3); retrying after apt update..."
+              if [[ "$(uname -s)" == "Linux" ]]; then
+                sudo apt-get update -o Acquire::Retries=5 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 || true
+              fi
+              sleep $((attempt * 5))
+            done
           done
       - name: Run tests
         if: ${{ inputs.source-files == 'true' }}
@@ -201,10 +213,23 @@ jobs:
       - name: Install tools
         timeout-minutes: 15
         if: ${{ inputs.source-files == 'true' }}
+        shell: bash
         env:
           SETUP_VARS: ${{ inputs.setup-vars }}
         run: |
-          make -j setup-tests ${SETUP_VARS}
+          for attempt in 1 2 3; do
+            if make -j setup-tests ${SETUP_VARS}; then
+              break
+            fi
+            if [[ "$attempt" -eq 3 ]]; then
+              exit 1
+            fi
+            echo "setup-tests failed (attempt ${attempt}/3); retrying after apt update..."
+            if [[ "$(uname -s)" == "Linux" ]]; then
+              sudo apt-get update -o Acquire::Retries=5 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 || true
+            fi
+            sleep $((attempt * 5))
+          done
       - name: Run tests
         if: ${{ inputs.source-files == 'true' }}
         shell: bash
@@ -282,10 +307,23 @@ jobs:
       - name: Install tools
         timeout-minutes: 15
         if: ${{ inputs.source-files == 'true' }}
+        shell: bash
         env:
           SETUP_VARS: ${{ inputs.setup-vars }}
         run: |
-          make -j setup-tests ${SETUP_VARS}
+          for attempt in 1 2 3; do
+            if make -j setup-tests ${SETUP_VARS}; then
+              break
+            fi
+            if [[ "$attempt" -eq 3 ]]; then
+              exit 1
+            fi
+            echo "setup-tests failed (attempt ${attempt}/3); retrying after apt update..."
+            if [[ "$(uname -s)" == "Linux" ]]; then
+              sudo apt-get update -o Acquire::Retries=5 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 || true
+            fi
+            sleep $((attempt * 5))
+          done
       - name: Run tests
         if: ${{ inputs.source-files == 'true' }}
         shell: bash

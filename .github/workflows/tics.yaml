@@ -25,7 +25,9 @@ jobs:
           persist-credentials: false
 
       - name: Setup project
-        run: make setup-tics
+        run: |
+          sudo apt-get update -o Acquire::Retries=5 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30
+          make setup-tics
 
       - name: Run coverage
         run: make test-coverage

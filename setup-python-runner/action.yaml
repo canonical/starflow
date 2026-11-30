@@ -22,7 +22,7 @@ runs:
       id: apt
       shell: bash
       run: |
-        nohup sudo apt-get update > /dev/null &
+        (sudo apt-get update -o Acquire::Retries=5 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 < /dev/null > /tmp/apt-update.log 2>&1; echo $? > /tmp/apt-update.rc) &
         echo "apt-pid=$!" >> "${GITHUB_OUTPUT}"
     - name: Setup LXD
       if: ${{ runner.os == 'Linux' && fromJSON(inputs.use-lxd) }}
@@ -62,8 +62,10 @@ runs:
       with:
         enable-cache: true
         cache-suffix: ${{ steps.runner-info.outputs.cache-hash }}
+        github-token: ${{ github.token }}
         ignore-nothing-to-cache: true
         python-version: ${{ inputs.python-version }}
+        version: "0.13.5"
     - name: Complete apt update
       if: runner.os == 'Linux'
       shell: bash
@@ -72,5 +74,11 @@ runs:
       run: |
         while [[ -d "/proc/${APT_PID:-dev/null}" ]]; do
           echo Still running...
-          sleep 0.1
+          sleep 0.5
         done
+        rc=$(cat /tmp/apt-update.rc 2>/dev/null || echo 0)
+        if [[ "$rc" -ne 0 ]]; then
+          cat /tmp/apt-update.log || true
+          sudo apt-get update -o Acquire::Retries=5 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30
+        fi
+
