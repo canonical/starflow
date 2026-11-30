@@ -10,20 +10,18 @@ Examples are provided below.
 
 ## Lint
 
-The lint workflow installs and runs the relevant linters for the repository. It runs three jobs:
+The lint workflow installs and runs the relevant linters for the repository. It runs two jobs:
 
 - `files`: Runs the code linters
 - `docs`: Runs the documentation linters
-- `linkcheck`: Checks the links in the documentation
 
-The `docs` and `linkcheck` jobs only run when a change touches the documentation. It expects the following
+The `docs` job only runs when a change touches the documentation. It expects the following
 `make` targets:
 
 - `setup-lint`: Installs relevant linters (only needs to work on Ubuntu)
 - `lint-code`: Runs relevant linters
 - `setup-docs`: Sets up the documentation environment
 - `docs-lint`: Runs the documentation linters
-- `docs-linkcheck`: Checks the links in the documentation
 
 The `source-files` input takes `"true"` or `"false"` and defaults to `"true"`. Pass `"false"` when the
 change is documentation only, which skips the code linters.
@@ -202,6 +200,72 @@ jobs:
       extra-env-vars: | # Extra environment variables to pass to the tests
         MY_SECRET_KEY=$SECRET_1
         MY_VAR=value
+```
+
+## Test report
+
+The test report workflow turns test results uploaded as `test-results-*` artifacts
+into check runs with inline annotations.
+
+An example workflow for a spread test suite:
+
+```yaml
+name: Test report
+on:
+  # zizmor: ignore[dangerous-triggers] Fork PRs cannot create check runs, so
+  # reporting must be triggered with workflow_run.
+  workflow_run:
+    workflows: [Spread tests for source]
+    types: [completed]
+permissions:
+  contents: read
+  actions: read
+  checks: write
+jobs:
+  report:
+    uses: canonical/starflow/.github/workflows/test-report.yaml@main
+    with:
+      reporter: java-junit
+      name: "Spread tests ($1)"
+```
+
+## Documentation release
+
+The documentation release workflow publishes a project's documentation to Read the Docs.
+When triggered by a semantic versioning tag, it:
+
+- Creates a `hotfix/<major>.<minor>` branch for minor versions.
+- Syncs the Read the Docs versions and activates the new release, activating the
+  version associated with the hotfix branch and setting it as the default.
+- Creates redirects so that the major version points at the latest release.
+
+It expects the version tag to follow the `<major>.<minor>.<patch>` format and requires a
+Read the Docs API token, passed as a secret, and the Read the Docs project name, passed
+as an input:
+
+### Usage
+
+An example workflow that uses this reusable workflow:
+
+```yaml
+name: Documentation release
+on:
+  push:
+    tags:
+      # These tags should be protected, remember to enable the rule:
+      # https://github.com/canonical/starbase/settings/tag_protection
+      - "[0-9]+.[0-9]+.[0-9]+"
+
+jobs:
+  docs-release:
+    permissions:
+      contents: write
+    uses: canonical/starflow/.github/workflows/release-docs.yaml@main
+    with:
+      # TODO: set to your Read the Docs project slug.
+      rtd-project: starbase
+    secrets:
+      RTD_TOKEN: ${{ secrets.RTD_TOKEN }}
 ```
 
 # Other
