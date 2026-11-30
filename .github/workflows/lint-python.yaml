@@ -1,6 +1,11 @@
-name: Lint Python
+name: Lint
 on:
   workflow_call:
+    inputs:
+      source-files:
+        description: "Whether the changes affect source files"
+        type: string
+        default: "true"
   # Because we have a uv.lock file, we can also use this workflow to lint ourselves.
   pull_request:
     branches:
@@ -10,27 +15,100 @@ on:
       - main
 
 jobs:
+  # Paths are filtered in their own job so the linting jobs can be skipped before a
+  # runner is requested. Job conditions only see event data and needs.*.outputs, so
+  # the paths filter cannot run inside the job that consumes its result.
+  filter:
+    permissions:
+      contents: read
+      pull-requests: read
+    runs-on: ubuntu-slim
+    outputs:
+      source-files: ${{ steps.filter.outputs.source-files }}
+      docs-files: ${{ steps.filter.outputs.docs-files }}
+    steps:
+      - name: Check out code
+        timeout-minutes: 15
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: dorny/paths-filter@fbd0ab8f3e69293af611ebaee6363fc25e6d187d # v4.0.1
+        timeout-minutes: 15
+        id: filter
+        with:
+          # Combine multiple negation checks into a union (¬A ∧ ¬B ∧ ¬C), because individual entries are checked independently (A ∨ B ∨ C).
+          filters: |
+            source-files:
+              - '!({docs/**,*.md,**/*.md,.readthedocs.yaml})'
+            docs-files:
+              - '{docs/**,**/*.md,**/*.rst,.readthedocs.yaml}'
+
   files:
+    needs: filter
+    if: ${{ needs.filter.outputs.source-files == 'true' && inputs.source-files != 'false' }}
+    permissions:
+      contents: read
     runs-on: ubuntu-latest
     steps:
+      - name: Check out code
+        timeout-minutes: 15
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
       - name: Begin snap installs of common linters
+        timeout-minutes: 15
         id: snap-install
         run: |
-          echo -n 'jobs="$(sudo snap install --no-wait codespell ruff shellcheck)"' >> $GITHUB_OUTPUT
-      - name: Check out code
-        uses: actions/checkout@v5
-        with:
-          fetch-depth: 0 # Sphinx's linting uses the git history when getting timestamps.
-      - name: Set up uv with caching
-        id: setup-uv
-        uses: astral-sh/setup-uv@v6
-        with:
-          enable-cache: true
+          job1=$(sudo snap install --no-wait codespell ruff shellcheck)
+          job2=$(sudo snap install --no-wait --classic tombi)
+          job3=$(sudo snap install --no-wait --beta astral-ty)
+          echo -n "jobs=$job1 $job2 $job3" >> $GITHUB_OUTPUT
       - name: Set up linters
+        timeout-minutes: 15
+        env:
+          SNAP_JOBS: ${{ steps.snap-install.outputs.jobs }}
         run: |
-          for job in ${{ steps.snap-install.outputs.jobs }}; do
+          for job in ${SNAP_JOBS}; do
             sudo snap watch $job
           done
-          make -j setup-lint
-      - name: Run linters
-        run: make -k lint
+
+          sudo snap alias astral-ty.ty ty
+
+          # Try setting up the linters, but if it breaks try again after an apt update.
+          # It's written this way because mostly we don't need apt-get update and it just
+          # makes the job take longer, but when we do need it it's because a package deb
+          # got removed that makes the linter setup fail. This gets fixed automatically
+          # when GitHub rebuilds the image.
+          if ! make -j setup-lint; then
+            sudo apt-get update
+            make -j setup-lint
+          fi
+      - name: Run all linters
+        run: make -k lint-code
+
+  docs:
+    needs: filter
+    if: ${{ needs.filter.outputs.docs-files == 'true' }}
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out code
+        timeout-minutes: 15
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Set up uv with caching
+        timeout-minutes: 15
+        id: setup-uv
+        uses: astral-sh/setup-uv@bec219d24cd3e171d82865faccec33120bb574f4 # v10.1.0
+        with:
+          enable-cache: true
+      - name: Set up documentation environment
+        timeout-minutes: 15
+        run: make setup-docs
+      - name: Run documentation linters
+        run: make -k docs-lint

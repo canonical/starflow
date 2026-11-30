@@ -162,3 +162,9 @@ docs/warnings.txt
 docs/.sphinx/.wordlist.dic
 
 .DS_Store
+
+# output of contributors script
+contributors.html
+
+# fake logs for run-spread
+!run-spread/tests/fixtures/*.log

@@ -3,6 +3,7 @@
   // NOTE: This file acts as the renovate configuration for all Starcraft repositories.
   extends: ["config:recommended", ":semanticCommitTypeAll(build)", ":enablePreCommit"],
   labels: ["PR: Dependencies"],
+  ignorePaths: ["docs/requirements.txt", "tests/**"],
   baseBranchPatterns: ["$default", "/^hotfix\\/.*/"],
   pip_requirements: {
     managerFilePatterns: ["/^tox.ini$/", "/(^|/)requirements([\\w-]*)\\.txt$/"],
@@ -30,10 +31,17 @@
       groupName: "internal package patch releases (hotfix)",
       matchUpdateTypes: ["patch", "pin", "digest"],
       prPriority: 10,
+      automerge: true,
       minimumReleaseAge: "0 seconds",
       schedule: ["at any time"],
       matchBaseBranches: ["/^hotfix\\/.*/"],
       matchPackageNames: ["/^craft-.*/"],
+    },
+    {
+      description: "Disable major and minor updates on hotfix branches",
+      matchBaseBranches: ["/^hotfix\\/.*/"],
+      matchUpdateTypes: ["major", "minor"],
+      enabled: false,
     },
     {
       groupName: "bugfixes",
@@ -52,8 +60,15 @@
     {
       groupName: "GitHub Actions",
       matchManagers: ["github-actions"],
+      matchUpdateTypes: ["patch", "pin", "digest"],
       prPriority: 1,
       automerge: true,
+    },
+    {
+      groupName: "GitHub Actions",
+      matchManagers: ["github-actions"],
+      matchUpdateTypes: ["major", "minor"],
+      prPriority: 1,
     },
     {
       groupName: "development dependencies (minor and patch)",
@@ -92,22 +107,34 @@
       matchBaseBranches: ["main"],
     },
     {
+      matchDepTypes: ["devDependencies", "dependency-groups"],
+      matchUpdateTypes: ["minor", "patch", "pin", "digest"],
+      automerge: true,
+    },
+    {
       matchUpdateTypes: ["major"],
       prPriority: -2,
       matchBaseBranches: ["main"],
+      automerge: false,
     },
     {
       groupName: "development dependencies (major versions)",
       groupSlug: "dev-dependencies",
-      matchDepTypes: ["devDependencies"],
+      matchDepTypes: ["devDependencies", "dependency-groups"],
       matchUpdateTypes: ["major"],
       prPriority: -3,
       matchBaseBranches: ["main"],
+      automerge: false,
     },
     {
       matchPackageNames: ["pyright", "types/pyright"],
       prPriority: -4,
       matchBaseBranches: ["main"],
+      automerge: false,
+    },
+    {
+      matchJsonata: ["managerData.depGroup = 'docs-sphinx-stack'"],
+      enabled: false,
     },
   ],
   customManagers: [
@@ -138,7 +165,10 @@
   prNotPendingHours: 4,
   prHourlyLimit: 1,
   minimumReleaseAge: "2 days",
+  automerge: false,
+  automergeType: "pr",
+  ignoreTests: false,
   automergeStrategy: "squash",
   semanticCommitType: "build",
-  reviewers: ["team:starcraft-reviewers"],
+  reviewers: ["team:starcraft-renovators"],
 }
