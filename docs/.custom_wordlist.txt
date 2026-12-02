@@ -1,6 +1,7 @@
 # Leave a blank line at the end of this file to support concatenation
 backend
 backends
+bot's
 callouts?
 Canonical('s)?
 Charmcraft
@@ -27,6 +28,7 @@ lang
 lastmod
 LaTeX
 latexmk
+maintainer's
 Makefile
 Multipass
 MyST
@@ -47,11 +49,13 @@ reStructuredText
 retrigger(ing)?
 Rockcraft
 rst
+rulesets
 sequenceDiagram
 sitemapindex
 Sphinx
 Spread
 spread_test_example
+Starbase
 Starcraft
 Starflow
 subproject
