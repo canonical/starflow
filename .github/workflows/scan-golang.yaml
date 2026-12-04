@@ -58,7 +58,7 @@ jobs:
               if [[ $n -lt $max ]]; then
                 n=$((n+1))
                 echo "Command failed. Retrying in ${delay}s... (attempt ${n}/${max})"
-                sleep $delay
+                sleep "${delay}"
                 delay=$((delay*2))
               else
                 echo "Command failed after ${max} attempts."
