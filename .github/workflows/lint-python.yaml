@@ -108,7 +108,6 @@ jobs:
         with:
           enable-cache: true
           github-token: ${{ github.token }}
-          version: "0.13.5"
       - name: Set up documentation environment
         timeout-minutes: 15
         run: make setup-docs
