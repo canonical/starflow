@@ -76,6 +76,12 @@ jobs:
 
           sudo snap alias astral-ty.ty ty
 
+          # Install shellcheck via apt so setup-lint does not fall back to the broken snap.
+          if ! sudo apt-get install -y shellcheck; then
+            sudo apt-get update
+            sudo apt-get install -y shellcheck
+          fi
+
           # Try setting up the linters, but if it breaks try again after an apt update.
           # It's written this way because mostly we don't need apt-get update and it just
           # makes the job take longer, but when we do need it it's because a package deb
