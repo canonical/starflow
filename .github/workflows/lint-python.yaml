@@ -76,14 +76,6 @@ jobs:
 
           sudo snap alias astral-ty.ty ty
 
-          # Install shellcheck via apt if not preinstalled (avoid broken core26 snap).
-          if ! command -v shellcheck >/dev/null; then
-            if ! sudo apt-get install -y shellcheck; then
-              sudo apt-get update
-              sudo apt-get install -y shellcheck
-            fi
-          fi
-
           # Try setting up the linters, but if it breaks try again after an apt update.
           # It's written this way because mostly we don't need apt-get update and it just
           # makes the job take longer, but when we do need it it's because a package deb
