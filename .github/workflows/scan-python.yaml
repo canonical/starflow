@@ -138,6 +138,7 @@ jobs:
     steps:
       - name: Install tools
         run: |
+          # Use an inline retry function to avoid the overhead of installing retry from apt.
           retry() {
             local n=1
             local max=6

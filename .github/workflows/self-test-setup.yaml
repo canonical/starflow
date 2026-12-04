@@ -29,6 +29,7 @@ jobs:
           - ubuntu-24.04-arm
           - macos-26
           - macos-15
+          - macos-15-large
           - [focal, medium, amd64]
           - [jammy, medium, amd64]
           - [jammy, medium, arm64]
@@ -111,7 +112,7 @@ jobs:
     name: use-lxd disabled
     permissions:
       contents: read
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     steps:
       - name: Fetch source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
