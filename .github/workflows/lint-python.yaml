@@ -61,7 +61,7 @@ jobs:
         timeout-minutes: 15
         id: snap-install
         run: |
-          job1=$(sudo snap install --no-wait codespell ruff shellcheck)
+          job1=$(sudo snap install --no-wait codespell ruff)
           job2=$(sudo snap install --no-wait --classic tombi)
           job3=$(sudo snap install --no-wait --beta astral-ty)
           echo -n "jobs=$job1 $job2 $job3" >> $GITHUB_OUTPUT
