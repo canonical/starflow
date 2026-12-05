@@ -13,10 +13,26 @@ inputs:
   python-version:
     type: string
     default: ""
+  use-caching:
+    type: boolean
+    description: |
+      Whether to set up pkgproxy caching on Linux runners. When enabled, the
+      cache is saved automatically at the end of the job by setup-pkgproxy on
+      the default branch only, so pull requests and other refs stay warm without
+      consuming cache budget.
+    default: true
 
 runs:
   using: composite
   steps:
+    - name: Fetch source
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        fetch-depth: 0
+        persist-credentials: false
+    - name: Set up pkgproxy caching proxy
+      if: ${{ runner.os == 'Linux' && fromJSON(inputs.use-caching) }}
+      uses: zyga/setup-pkgproxy@7c80090edac247be9d53c13a626681fb983af88c # v2.1.0
     - name: Start apt update
       if: runner.os == 'Linux'
       id: apt
@@ -29,11 +45,6 @@ runs:
       uses: canonical/setup-lxd@8c6a87bfb56aa48f3fb9b830baa18562d8bfd4ee # v1
       with:
         channel: ${{ inputs.lxd-channel }}
-    - name: Fetch source
-      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      with:
-        fetch-depth: 0
-        persist-credentials: false
     # On mac, set up homebrew caching since we use homebrew to install dependencies.
     - name: Set up Homebrew
       if: runner.os == 'macOS'

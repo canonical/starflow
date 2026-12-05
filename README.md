@@ -158,6 +158,10 @@ several forms. It:
   set to `lowest`.
 - Runs slow tests across their own set of platforms and Python versions.
 - Uploads test coverage for tests as artefacts.
+- Optionally caches apt and snap downloads on Linux runners using
+  [pkgproxy](https://gitlab.com/zygoon/pkgproxy) via
+  [`setup-python-runner`](setup-python-runner/README.md). Cache savings are
+  scoped to the default branch: PRs restore it for free but never save their own.
 
 In order to do so, it expects the following `make` targets:
 
