@@ -89,12 +89,12 @@ jobs:
           OSV_EXCLUDE_PATHS: ${{ inputs.osv-exclude-paths }}
           OSV_EXTRA_ARGS: ${{ inputs.osv-extra-args }}
         run: |
-          exclude_args=""
-          if [[ -n "${OSV_EXCLUDE_PATHS}" ]]; then
-            IFS=$'\n'
-            for path in $(echo "${OSV_EXCLUDE_PATHS}"); do
-              exclude_args="${exclude_args} --experimental-exclude ${path}"
-            done
-            unset IFS
-          fi
-          osv-scanner scan --recursive --allow-no-lockfiles ${OSV_EXTRA_ARGS} ${exclude_args} .
+          exclude_args=()
+          while IFS= read -r path; do
+            if [[ -n "${path}" ]]; then
+              exclude_args+=(--experimental-exclude "${path}")
+            fi
+          done <<< "${OSV_EXCLUDE_PATHS}"
+          # OSV_EXTRA_ARGS holds several arguments, so it is split on purpose.
+          # shellcheck disable=SC2086
+          osv-scanner scan --recursive --allow-no-lockfiles ${OSV_EXTRA_ARGS} "${exclude_args[@]}" .

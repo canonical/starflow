@@ -110,7 +110,9 @@ jobs:
           SETUP_VARS: ${{ inputs.setup-vars }}
         run: |
           for python_version in $(echo "${FAST_TEST_PYTHON_VERSIONS}" | jq -r .[] | tr '\n' ' '); do
-            python_dirname=$(echo "${RUNNER_TEMP}" | tr '\\' /)/venv_$(echo $python_version | tr . _)
+            python_dirname="${RUNNER_TEMP//\\//}/venv_${python_version//./_}"
+            # SETUP_VARS holds several make variables, so it is split on purpose.
+            # shellcheck disable=SC2086
             make -j setup-tests UV_PROJECT_ENVIRONMENT="${python_dirname}" UV_PYTHON="${python_version}" ${SETUP_VARS}
           done
       - name: Run tests
@@ -144,6 +146,8 @@ jobs:
             expanded_line=${expanded_line//\$SECRET_3/$SECRET_3}
             expanded_line=${expanded_line//\$SECRET_2/$SECRET_2}
             expanded_line=${expanded_line//\$SECRET_1/$SECRET_1}
+            # expanded_line is a NAME=value pair, so this exports NAME.
+            # shellcheck disable=SC2163
             export "$expanded_line"
           done <<< "$EXTRA_VARS"
           # Unset raw secret slots so they don't leak into make or sudo -E
@@ -151,10 +155,11 @@ jobs:
           exit_code=0
           for python_version in $(echo "${FAST_TEST_PYTHON_VERSIONS}" | jq -r .[] | tr '\n' ' '); do
             echo "::group::Python ${python_version}"
-            python_dirname=$(echo "${RUNNER_TEMP}" | tr '\\' /)/venv_$(echo $python_version | tr . _)
+            python_dirname="${RUNNER_TEMP//\\//}/venv_${python_version//./_}"
             # The test-command-prefix input is intentionally template-expanded rather
             # than passed via an env var: callers use shell syntax (e.g. quotes) in
             # the value, which would be mangled by word splitting.
+            # shellcheck disable=SC1083,SC2086,SC2288
             if ! ${{ inputs.test-command-prefix }} make test-coverage UV_PROJECT_ENVIRONMENT="${python_dirname}" PYTEST_ADDOPTS="-m 'not slow ${MARKERS:+and ($MARKERS)}'" UV_PYTHON="${python_version}"
             then
               exit_code=1
@@ -204,6 +209,8 @@ jobs:
         env:
           SETUP_VARS: ${{ inputs.setup-vars }}
         run: |
+          # SETUP_VARS holds several make variables, so it is split on purpose.
+          # shellcheck disable=SC2086
           make -j setup-tests ${SETUP_VARS}
       - name: Run tests
         if: ${{ inputs.source-files == 'true' }}
@@ -235,6 +242,8 @@ jobs:
             expanded_line=${expanded_line//\$SECRET_3/$SECRET_3}
             expanded_line=${expanded_line//\$SECRET_2/$SECRET_2}
             expanded_line=${expanded_line//\$SECRET_1/$SECRET_1}
+            # expanded_line is a NAME=value pair, so this exports NAME.
+            # shellcheck disable=SC2163
             export "$expanded_line"
           done <<< "$EXTRA_VARS"
           # Unset raw secret slots so they don't leak into make or sudo -E
@@ -242,6 +251,7 @@ jobs:
           # The test-command-prefix input is intentionally template-expanded rather
           # than passed via an env var: callers use shell syntax (e.g. quotes) in
           # the value, which would be mangled by word splitting.
+          # shellcheck disable=SC1083,SC2086,SC2288
           ${{ inputs.test-command-prefix }} make test-coverage PYTEST_ADDOPTS="--no-header -v -rN -m 'slow ${MARKERS:+and ($MARKERS)}'"
       - name: Resolve caller job name
         id: ctx
@@ -285,6 +295,8 @@ jobs:
         env:
           SETUP_VARS: ${{ inputs.setup-vars }}
         run: |
+          # SETUP_VARS holds several make variables, so it is split on purpose.
+          # shellcheck disable=SC2086
           make -j setup-tests ${SETUP_VARS}
       - name: Run tests
         if: ${{ inputs.source-files == 'true' }}
@@ -316,6 +328,8 @@ jobs:
             expanded_line=${expanded_line//\$SECRET_3/$SECRET_3}
             expanded_line=${expanded_line//\$SECRET_2/$SECRET_2}
             expanded_line=${expanded_line//\$SECRET_1/$SECRET_1}
+            # expanded_line is a NAME=value pair, so this exports NAME.
+            # shellcheck disable=SC2163
             export "$expanded_line"
           done <<< "$EXTRA_VARS"
           # Unset raw secret slots so they don't leak into make or sudo -E
@@ -323,6 +337,7 @@ jobs:
           # The test-command-prefix input is intentionally template-expanded rather
           # than passed via an env var: callers use shell syntax (e.g. quotes) in
           # the value, which would be mangled by word splitting.
+          # shellcheck disable=SC1083,SC2086,SC2288
           ${{ inputs.test-command-prefix }} make test-coverage PYTEST_ADDOPTS="-m '${MARKERS}'"
       - name: Resolve caller job name
         id: ctx
