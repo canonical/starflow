@@ -57,24 +57,25 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - name: Begin snap installs of common linters
+      - name: Install retry
         timeout-minutes: 15
-        id: snap-install
+        run: sudo apt-get update && sudo apt-get install -y retry
+      - name: Install common linters
+        timeout-minutes: 15
         run: |
-          job1=$(sudo snap install --no-wait codespell ruff shellcheck)
-          job2=$(sudo snap install --no-wait --classic tombi)
-          job3=$(sudo snap install --no-wait --beta astral-ty)
-          echo -n "jobs=$job1 $job2 $job3" >> $GITHUB_OUTPUT
+          retry sudo snap install codespell ruff
+          retry sudo snap install --classic tombi
+          retry sudo snap install --beta astral-ty
       - name: Set up linters
         timeout-minutes: 15
-        env:
-          SNAP_JOBS: ${{ steps.snap-install.outputs.jobs }}
         run: |
-          for job in ${SNAP_JOBS}; do
-            sudo snap watch $job
-          done
-
           sudo snap alias astral-ty.ty ty
+
+          # Install shellcheck via apt so setup-lint does not fall back to the broken snap.
+          if ! sudo apt-get install -y shellcheck; then
+            sudo apt-get update
+            sudo apt-get install -y shellcheck
+          fi
 
           # Try setting up the linters, but if it breaks try again after an apt update.
           # It's written this way because mostly we don't need apt-get update and it just
