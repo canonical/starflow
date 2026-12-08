@@ -30,6 +30,10 @@ Whether to set up LXD on Linux runners. Defaults to `true`.
 
 The snap channel from which to install LXD. Defaults to the current LTS channel.
 
+### `use-multipass`
+
+Whether to set up Multipass on runners. Defaults to `false`.
+
 ### `python-version`
 
 The version of Python to use with UV. If set, sets the `UV_PYTHON` environment variable
