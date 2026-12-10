@@ -96,7 +96,7 @@ jobs:
             done
           }
           retry sudo snap install --classic astral-uv
-          mkdir -p ${{ runner.temp }}/python-artefacts/requirements
+          mkdir -p "${RUNNER_TEMP}/python-artefacts/requirements"
       - name: Checkout source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -108,20 +108,21 @@ jobs:
           UV_EXPORT_NO_GROUPS: ${{ inputs.uv-export-no-groups }}
           UV_EXPORT_EXTRA_ARGS: ${{ inputs.uv-export-extra-args }}
         run: |
-          no_group_args=""
-          if [[ -n "${UV_EXPORT_NO_GROUPS}" ]]; then
-            IFS=$'\n'
-            for group in $(echo "${UV_EXPORT_NO_GROUPS}"); do
-              no_group_args="${no_group_args} --no-group ${group}"
-            done
-            unset IFS
-          fi
-          IFS=$'\n'
-          for extras in $(echo "${UV_EXPORT_EXTRA_ARGS}"); do
-            unset IFS
-            filename=uv-requirements.$(echo $extras | tr ' ' '_').txt
-            uv export --frozen --no-editable --no-emit-workspace --format=requirements-txt $extras ${no_group_args} --output-file=${{ runner.temp }}/python-artefacts/requirements/$filename
-          done
+          no_group_args=()
+          while IFS= read -r group; do
+            if [[ -n "${group}" ]]; then
+              no_group_args+=(--no-group "${group}")
+            fi
+          done <<< "${UV_EXPORT_NO_GROUPS}"
+          # Each line of UV_EXPORT_EXTRA_ARGS is one export, with its own arguments.
+          while IFS= read -r extras; do
+            if [[ -z "${extras}" ]]; then
+              continue
+            fi
+            read -r -a extra_args <<< "${extras}"
+            filename="uv-requirements.$(IFS=_; echo "${extra_args[*]}").txt"
+            uv export --frozen --no-editable --no-emit-workspace --format=requirements-txt "${extra_args[@]}" "${no_group_args[@]}" --output-file="${RUNNER_TEMP}/python-artefacts/requirements/${filename}"
+          done <<< "${UV_EXPORT_EXTRA_ARGS}"
       - name: Upload artefacts
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
@@ -173,8 +174,10 @@ jobs:
         env:
           OSV_EXTRA_ARGS: ${{ inputs.osv-extra-args }}
         run: |
-          for reqs in $(ls -1 requirements/*); do
-            osv-scanner ${OSV_EXTRA_ARGS} --lockfile requirements.txt:${reqs}
+          for reqs in requirements/*; do
+            # OSV_EXTRA_ARGS holds several arguments, so it is split on purpose.
+            # shellcheck disable=SC2086
+            osv-scanner ${OSV_EXTRA_ARGS} --lockfile "requirements.txt:${reqs}"
           done
       - name: Remove files from source scan
         if: ${{ !cancelled() }}
@@ -202,12 +205,12 @@ jobs:
           OSV_EXCLUDE_PATHS: "${{ inputs.osv-exclude-paths }}"
           OSV_EXTRA_ARGS: "${{ inputs.osv-extra-args }}"
         run: |
-          exclude_args=""
-          if [[ -n "${OSV_EXCLUDE_PATHS}" ]]; then
-            IFS=$'\n'
-            for path in $(echo "${OSV_EXCLUDE_PATHS}"); do
-              exclude_args="${exclude_args} --experimental-exclude ${path}"
-            done
-            unset IFS
-          fi
-          osv-scanner scan --recursive --allow-no-lockfiles ${OSV_EXTRA_ARGS} ${exclude_args} .
+          exclude_args=()
+          while IFS= read -r path; do
+            if [[ -n "${path}" ]]; then
+              exclude_args+=(--experimental-exclude "${path}")
+            fi
+          done <<< "${OSV_EXCLUDE_PATHS}"
+          # OSV_EXTRA_ARGS holds several arguments, so it is split on purpose.
+          # shellcheck disable=SC2086
+          osv-scanner scan --recursive --allow-no-lockfiles ${OSV_EXTRA_ARGS} "${exclude_args[@]}" .
