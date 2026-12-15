@@ -63,7 +63,7 @@ on:
         type: boolean
         default: true
         description: |
-          Whether the OSV source scan runs. When false, the OSV-scanner job is skipped
+          Whether OSV scanning runs. When false, the OSV-scanner job is skipped
           (neutral); the Build artefacts job still runs. Useful for callers that gate the
           scan on changed paths or target branch.
       trivy-extra-args:
