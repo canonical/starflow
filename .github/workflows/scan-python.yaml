@@ -58,6 +58,14 @@ on:
         default: ""
         description: |
           Additional arguments to pass to osv-scanner.
+      osv-scan-enabled:
+        required: false
+        type: boolean
+        default: true
+        description: |
+          Whether the OSV source scan runs. When false, the OSV-scanner job is skipped
+          (neutral); the Build artefacts job still runs. Useful for callers that gate the
+          scan on changed paths or target branch.
       trivy-extra-args:
         required: false
         type: string
@@ -131,6 +139,7 @@ jobs:
   scan-osv:
     name: OSV-scanner
     needs: build-artefacts
+    if: ${{ inputs.osv-scan-enabled }}
     permissions:
       contents: read
     runs-on: [ubuntu-latest]
