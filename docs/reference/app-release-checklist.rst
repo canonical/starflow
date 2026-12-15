@@ -71,10 +71,13 @@ branch.
 
     .. code-block:: bash
 
-      VERSION=1.3.1          # Substitute the correct major.minor.patch
+      MAJOR=1  # Substitute the correct major
+      MINOR=3  # Substitute the correct minor
+      PATCH=1  # Substitute the correct patch
+      VERSION="$MAJOR.$MINOR.$PATCH"
       BRANCH=work/hotfix-merge/$VERSION
 
-      git switch hotfix/1.3
+      git switch "hotfix/$MAJOR.$MINOR"
       git switch -c "$BRANCH"
       git push -u origin "$BRANCH"
 
