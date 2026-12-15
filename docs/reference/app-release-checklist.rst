@@ -13,7 +13,7 @@ of this page for the app-specific links that the steps refer to.
 Starcraft follows the `OneFlow
 <https://www.endoflineblog.com/oneflow-a-git-branching-model-and-workflow>`__ branching
 model: a Git tag is a release, and supported releases are maintained in long-lived
-``hotfix/*`` branches.
+``hotfix/*`` branches. All release branches and their tags eventually merge back to ``main``.
 
 
 Patch release
@@ -45,16 +45,16 @@ branch.
      git tag -sam "Release $VERSION" "$VERSION"
      git push origin "$VERSION"
 
-4. Visit the Launchpad code page and re-import the project from GitHub.
+4. Visit the Launchpad code page and press 'Import now' to re-import the project from GitHub and fetch the new tag.
 5. Once the tag appears on the branch in Launchpad, find the correct Snap recipe from the
    project's snaps page.
    The recipe should be
    called something like ``charmcraft-4.x-next`` and automatically release to the candidate
-   channel. Monitor it for a fresh build or, if not set to build automatically, request a
+   channel. Monitor it for a fresh build, which may take up to 15 minutes to be automatically requested. If not set to build automatically, request a
    build.
-6. Monitor the builds until they have completed on all architectures. If one fails, you
+6. Monitor the builds until they have completed on all architectures. If one fails due to application issue, you
    need to abandon this release, fix the build failure, and release a new patch version.
-   The tag you've already pushed can't be reused, so the new release needs a new version.
+   The tag you've already pushed can't be deleted or reused, so the new release needs a new version.
 7. Once the build has succeeded on all architectures, install the candidate snap and
    confirm that the fix works.
 8. Write a message in the project's Matrix channel, announcing the patch release and
@@ -83,6 +83,8 @@ branch.
 14. Open a pull request from the ``work/hotfix-merge/<version>`` branch into ``main``,
     titled ``chore(merge): merge <release version> into main`` and labelled
     ``PR: Merge``.
+15. Once the pull request is approved, merge it and verify that the release changes
+    are present on ``main``.
 
 
 Minor release
@@ -117,9 +119,15 @@ Release to candidate
      git tag -sam "Release $VERSION" "$VERSION"
      git push origin "$VERSION"
 
-6. Create the ``hotfix/1.4`` branch from the tag. The Snap recipe builds from this
-   branch, so it needs to exist before the sync in the next step. Later patches of this
-   release branch from here.
+6. Create and push the ``hotfix/1.4`` branch from the release tag:
+
+   .. code-block:: bash
+
+      git switch -c hotfix/1.4 1.4.0  # Substitute the correct branch and tag
+      git push -u origin hotfix/1.4
+
+   The Snap recipe builds from this branch, so it needs to exist before the sync in the
+   next step. Create later patches from this release branch.
 7. Visit the Launchpad code page and re-import the project from GitHub.
 8. Once the tag appears on the branch in Launchpad, find the correct Snap recipe from the
    project's snaps page.
@@ -135,8 +143,8 @@ Release to candidate
    the minor version release flow still.
 10. Once the build has succeeded on all architectures, install the candidate snap and
     confirm that the new features work.
-11. Create the documentation version on Read the Docs for the major version only (e.g.
-    ``1`` for 1.4.0), sourced from the ``hotfix/1.4`` branch, and redirect the previous
+11. Create the documentation version on Read the Docs for the minor version (e.g.
+    ``1.4`` for 1.4.0), sourced from the ``hotfix/1.4`` branch, and redirect the previous
     documentation versions to it. The calls for testing link to this version.
 12. Write a call for testing in the project's Matrix channel. Announce the candidate
     release, ask for testing, and link to the release notes page.
