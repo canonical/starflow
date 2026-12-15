@@ -26,10 +26,12 @@ release notes page or documentation version.
 This checklist assumes that all of the changes have already landed on the relevant hotfix
 branch.
 
-1. Update the lockfile. This means both updating the patch versions of any craft
-   libraries and updating other libraries until they pass the security scanner.
+1. Update the lockfile. If the security scanner reports any issues, update those affected
+   libraries until they pass the scan (``uv lock --upgrade <package>``). Then update the
+   patch versions of any craft libraries in ``pyproject.toml`` and run ``uv lock``.
 2. Update the minor version release notes with a list of bugs that have been fixed in this
-   patch version.
+   patch version. ``tools/contributors.py`` can help you collect a list of relevant fixes
+   in the craft libraries.
 3. Once those have both landed, pull the latest ``hotfix/<major>.<minor>`` branch from
    GitHub and make a signed, annotated tag of the release:
 
@@ -47,16 +49,16 @@ branch.
 
 4. Visit the Launchpad code page and press 'Import now' to re-import the project from GitHub and fetch the new tag.
 5. Once the tag appears on the branch in Launchpad, find the correct Snap recipe from the
-   project's snaps page.
-   The recipe should be
-   called something like ``charmcraft-4.x-next`` and automatically release to the candidate
-   channel. Monitor it for a fresh build, which may take up to 15 minutes to be automatically requested. If not set to build automatically, request a
-   build.
+   project's snaps page. The recipe should be called something like ``charmcraft-4.x-next``
+   and automatically release to the ``candidate`` channel. Monitor it for a fresh build,
+   which may take up to 15 minutes to be automatically requested. If not set to build
+   automatically, request a build.
 6. Monitor the builds until they have completed on all architectures. If one fails due to application issue, you
    need to abandon this release, fix the build failure, and release a new patch version.
    The tag you've already pushed can't be deleted or reused, so the new release needs a new version.
 7. Once the build has succeeded on all architectures, install the candidate snap and
-   confirm that the fix works.
+   confirm that the fix works (``snap install <app> --channel=<track>/candidate``; each
+   app's releases page is in `Quick links`_).
 8. Write a message in the project's Matrix channel, announcing the patch release and
    linking to the relevant anchor on the release notes page.
 9. Promote the build to the ``stable`` risk on the track for this major version.
@@ -130,26 +132,24 @@ Release to candidate
    next step. Create later patches from this release branch.
 7. Visit the Launchpad code page and re-import the project from GitHub.
 8. Once the tag appears on the branch in Launchpad, find the correct Snap recipe from the
-   project's snaps page.
-   The recipe should be
-   called something like ``charmcraft-4.x-next`` and automatically release to the
-   ``candidate`` channel. Change the recipe to build from the ``hotfix/1.4`` branch,
-   because it was still building from the previous hotfix branch.
-   Monitor it for a fresh build or, if not set to build
+   project's snaps page. The recipe should be called something like
+   ``charmcraft-4.x-next`` and automatically release to the ``candidate`` channel. Change
+   the recipe to build from the ``hotfix/1.4`` branch, because it was still building from
+   the previous hotfix branch. Monitor it for a fresh build or, if not set to build
    automatically, request a build.
 9. Monitor the builds until they have completed on all architectures. If one fails, you
    need to abandon this release, fix the build failure, and release a new patch version.
    Other than the fact that you will be making a ``.1`` release, the release should follow
    the minor version release flow still.
 10. Once the build has succeeded on all architectures, install the candidate snap and
-    confirm that the new features work.
+    confirm that the new features work (``snap install <app> --channel=<track>/candidate``).
 11. Create the documentation version on Read the Docs for the minor version (e.g.
     ``1.4`` for 1.4.0), sourced from the ``hotfix/1.4`` branch, and redirect the previous
     documentation versions to it. The calls for testing link to this version.
-12. Write a call for testing in the project's Matrix channel. Announce the candidate
-    release, ask for testing, and link to the release notes page.
-13. Post the call for testing on the project's Discourse category, linking to the release
-    notes page.
+12. Post the call for testing on the project's Discourse category, linking to the release
+    notes page. This post serves as the central point for updates on the release.
+13. Write a message in the project's Matrix channel. Announce the candidate release, ask
+    for testing, and link to the Discourse post.
 14. Leave the build on the ``candidate`` risk until the promotion date at the top of the
     release notes page. Treat that soak period as the last chance to catch regressions.
 
@@ -162,7 +162,9 @@ Promote to stable
    ``stable``, and linking to the release notes page.
 3. Edit the call for testing on Discourse to note that the release is now in ``stable``.
 4. Check the snap's releases page to ensure the correct version is available on all architectures.
-5. Check the Github releases page to ensure that this release exists on that page and is marked as "latest".
+5. Check the Github releases page: ensure that this release exists on that page and is
+   published as a full release (uncheck "pre-release"). If it is for the latest major
+   version, also mark it as "latest".
 
 
 Quick links
@@ -281,7 +283,7 @@ Use these links to complete the release checklists above. Each app has its own t
             * - Launchpad code page
               - `https://code.launchpad.net/snapcraft <https://code.launchpad.net/snapcraft>`__
             * - Snap recipes
-              - `https://launchpad.net/snapcraft/+snaps <https://launchpad.net/snapcraft/+snaps>`__
+              - `https://code.launchpad.net/~canonical-starcraft/snapcraft/+git/snapcraft/+snaps <https://code.launchpad.net/~canonical-starcraft/snapcraft/+git/snapcraft/+snaps>`__
             * - Candidate recipe
               - `https://launchpad.net/~sergiusens/+snap/snapcraft-candidate <https://launchpad.net/~sergiusens/+snap/snapcraft-candidate>`__
             * - Hotfix recipe, 9
