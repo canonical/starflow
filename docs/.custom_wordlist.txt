@@ -28,6 +28,7 @@ lang
 lastmod
 LaTeX
 latexmk
+lockfile
 maintainer's
 Makefile
 Multipass
