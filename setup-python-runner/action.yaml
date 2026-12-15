@@ -17,6 +17,9 @@ inputs:
 runs:
   using: composite
   steps:
+    - name: Pristine Ubuntu
+      if: ${{ runner.os == 'Linux' && runner.environment == 'github-hosted' }}
+      uses: lengau/pristine-ubuntu-action@d78c7fd1394155137d9ea8190ca3fbbd2e5fff9a # v0
     - name: Start apt update
       if: runner.os == 'Linux'
       id: apt

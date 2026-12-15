@@ -9,5 +9,6 @@ team.
 .. toctree::
     :hidden:
 
+    ai-standards
     continuous-deployment-documentation
     community-engagement-plan-for-documentation

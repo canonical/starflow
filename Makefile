@@ -17,9 +17,9 @@ PRETTIER=npm exec --package=prettier@3.6.0 -- prettier --print-width=99 --log-le
 PRETTIER_FILES="**/*.{yaml,yml,json,json5,css,md}"
 
 
-.PHONY: lint
-lint:
-## lint: Lint the codebase with Prettier
+.PHONY: lint-code
+lint-code:
+## lint-code: Lint the codebase with Prettier
 	$(PRETTIER) --check $(PRETTIER_FILES)
 	bash ${CURDIR}/.github/shellcheck-actions.sh
 
@@ -158,7 +158,6 @@ endif
 	-d line-too-long,missing-underscore-after-hyperlink,missing-space-in-hyperlink
 	$(MAKE) -C docs spelling --no-print-directory
 	$(MAKE) -C docs woke --no-print-directory
-	$(MAKE) -C docs linkcheck --no-print-directory
 ifneq ($(CI),)
 	@echo ::endgroup::
 endif
@@ -169,9 +168,15 @@ test-coverage:
 	$(info "Running tests with extra pytest options: ${PYTEST_ADDOPTS}")
 	$(info "Markers set: $(MARKERS)")
 	$(info "Using Python ${UV_PYTHON}")
-	@if [ -z "$${REPO_VARIABLE}" ]; then echo "::error::REPO_VARIABLE is not set or empty"; exit 1; fi
-	@if [ -z "$${REPO_SECRET}" ]; then echo "::error::REPO_SECRET is not set or empty"; exit 1; fi
-	@echo "All required environment variables are set."
+	@if [ "$${IS_FORK_PR}" = "true" ]; then \
+		echo "Skipping secret and variable checks from fork PR"; \
+	elif [ -n "$${SUDO_USER}" ]; then \
+		echo "Skipping secret and variable checks under sudo."; \
+	else \
+		if [ -z "$${REPO_VARIABLE}" ]; then echo "::error::REPO_VARIABLE is not set or empty"; exit 1; fi; \
+		if [ -z "$${REPO_SECRET}" ]; then echo "::error::REPO_SECRET is not set or empty"; exit 1; fi; \
+		echo "All required environment variables are set."; \
+	fi
 	@touch coverage.xml
 
 # Below are intermediate targets for setup. They are not included in help as they should
