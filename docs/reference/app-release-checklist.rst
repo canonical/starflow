@@ -61,8 +61,10 @@ branch.
    app's releases page is in `Quick links`_).
 8. Write a message in the project's Matrix channel, announcing the patch release and
    linking to the relevant anchor on the release notes page.
-9. Promote the build to the ``stable`` risk on the track for this major version.
-10. If the release is for the current major version, promote it to the ``stable`` risk on the ``latest`` track too.
+9. Promote the build to the ``stable`` risk on the track for this major version with
+   ``snapcraft promote <app> --from-channel=<track>/candidate --to-channel=<track>/stable``.
+10. If the release is for the current major version, promote it to the ``stable`` risk on
+    the ``latest`` track too, using the same command with ``latest`` as the track.
 11. Check the snap's releases page to ensure the correct version is available on all architectures.
 12. Check the Github releases page to ensure that this release exists on that page and that the correct
     release (possibly not this release if it's a patch for an older branch) is marked as "latest".
@@ -160,7 +162,9 @@ Promote to stable
 ~~~~~~~~~~~~~~~~~
 
 1. Promote the build to the ``stable`` risk on the track for this major version and on the
-   ``latest`` track.
+   ``latest`` track with
+   ``snapcraft promote <app> --from-channel=<track>/candidate --to-channel=<track>/stable``
+   (and the same command with ``latest`` as the track).
 2. Write a message in the project's Matrix channel announcing the release to
    ``stable``, and linking to the release notes page.
 3. Edit the call for testing on Discourse to note that the release is now in ``stable``.
