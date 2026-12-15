@@ -26,7 +26,7 @@ release notes page or documentation version.
 This checklist assumes that all of the changes have already landed on the relevant hotfix
 branch.
 
-1. Update the lockfile. If the security scanner reports any issues, update those affected
+1. Update the lock file. If the security scanner reports any issues, update those affected
    libraries until they pass the scan (``uv lock --upgrade <package>``). Then update the
    patch versions of any craft libraries in ``pyproject.toml`` and run ``uv lock``.
 2. Update the minor version release notes with a list of bugs that have been fixed in this
@@ -170,8 +170,8 @@ Promote to stable
 3. Edit the call for testing on Discourse to note that the release is now in ``stable``.
 4. Check the snap's releases page to ensure the correct version is available on all architectures.
 5. Check the Github releases page: ensure that this release exists on that page and is
-   published as a full release (uncheck "pre-release"). If it is for the latest major
-   version, also mark it as "latest".
+   published as a full release (clear the "pre-release" flag). If it is for the latest
+   major version, also mark it as "latest".
 
 
 Quick links
