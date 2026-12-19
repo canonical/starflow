@@ -18,7 +18,7 @@ docs = [
 evil-mode = [
     # Intentionally vulnerable package — used to self-test that uv-export-no-groups
     # exclusion works in .github/workflows/self-test-scan.yaml.
-    "cryptography==3.4.8",
+    "cryptography==51.0.1",
 ]
 
 # We disable the unused but default SP dependencies slated for removal
