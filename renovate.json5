@@ -67,7 +67,14 @@
     {
       groupName: "GitHub Actions",
       matchManagers: ["github-actions"],
-      matchUpdateTypes: ["major", "minor"],
+      matchUpdateTypes: ["minor"],
+      prPriority: 1,
+      automerge: true,
+    },
+    {
+      groupName: "GitHub Actions",
+      matchManagers: ["github-actions"],
+      matchUpdateTypes: ["major"],
       prPriority: 1,
     },
     {
